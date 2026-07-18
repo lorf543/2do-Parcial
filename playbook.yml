@@ -1,0 +1,44 @@
+- name: Lab Ansible - Configuracion de servidores
+  hosts: docker
+  gather_facts: yes
+  vars:
+    info_dir: /tmp/ansible-demo
+    subdirs:
+      - logs
+      - backup
+      - config
+
+  tasks:
+    - name: Mostrar el nombre del host
+      debug:
+        msg: "Hostname: {{ ansible_hostname }}"
+
+    - name: Mostrar el sistema operativo
+      debug:
+        msg: "Sistema operativo: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+
+    - name: Crear el directorio /tmp/ansible-demo
+      file:
+        path: "{{ info_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Crear archivo info.txt
+      ansible.builtin.copy:
+        dest: "{{ info_dir }}/info.txt"
+        content: |
+          Servidor: {{ ansible_hostname }}
+          Sistema Operativo: {{ ansible_distribution }} {{ ansible_distribution_version }}
+        mode: '0644'
+
+    - name: Crear directorios logs, backup, config
+      file:
+        path: "{{ info_dir }}/{{ item }}"
+        state: directory
+        mode: '0755'
+      loop: "{{ subdirs }}"
+
+    - name: Mensaje cuando el SO es Ubuntu
+      debug:
+        msg: "{{ ansible_hostname }} ejecuta Ubuntu {{ ansible_distribution_version }}"
+      when: ansible_distribution == "Ubuntu"
